@@ -331,8 +331,24 @@ The export contains something that shouldn't go out as is. Claude Code's automat
 
 *Tool used: Bash: Leave the automatic summary out, re-export, scan, commit and push the chat*
 
+## User (2026-12-30 09:21 UTC)
+
+remove export_chat.py and REadme.md in ai chats
+
 ## Claude (2026-12-30 09:21 UTC)
 
 I'll remove both files and keep a copy of the script outside the project, in case you want a final export.
 
 *Tool used: Bash: Remove the two files, refresh the chat export, commit and push*
+
+## Claude (2026-12-30 09:22 UTC)
+
+The count of your messages stayed at 8, so the one you just sent mid-task may be missing from the export. I'm checking.
+
+*Tool used: Bash: Find messages sent mid-task in the chat log*
+
+## Claude (2026-12-30 09:22 UTC)
+
+It was missing: the log stores mid-task messages differently. That was the only one of yours affected, so I'm adding support for it and pushing again.
+
+*Tool used: Bash: Include the mid-task message, re-export, scan, commit and push*
