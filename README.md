@@ -29,7 +29,6 @@ Open http://localhost:8000. Opening `index.html` directly from the folder will n
 
 ### Opening another file
 - Choose your own JSON file. It is read in the browser and is not uploaded.
-- Or try the empty, broken, partly bad and very long examples.
 - A file that cannot be read shows a message, and the current story stays. A button brings back the first company.
 - Long files show part of each list first, with a button for more. Files over 5 MB are refused.
 
@@ -57,7 +56,6 @@ flowchart LR
 | `story.js` | All the data rules, with no page code, so they can be tested alone |
 | `app.js` | Draws the page, opens files, runs the menu and links |
 | `index.html`, `style.css` | Page structure and design |
-| `examples/` | The four example files |
 | `tests/` | Data tests, page checks and a second company |
 | `plan.md` | The approved plan, with a box ticked for each tested requirement |
 

@@ -266,7 +266,6 @@
   const get = path => async () => { const r = await fetch(path); if (!r.ok) throw new Error(path + ' ' + r.status); return r.blob(); };
 
   $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) open(async () => f, f.name); });
-  document.querySelectorAll('[data-example]').forEach(b => b.addEventListener('click', () => { $('#file').value = ''; open(get('examples/' + b.dataset.example + '.json'), b.dataset.example + '.json'); }));
 
   // links to a filing: make sure its row is drawn, then move there
   function toFiling(hash) {

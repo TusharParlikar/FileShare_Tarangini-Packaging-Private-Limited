@@ -127,7 +127,6 @@ tr:focus{outline:3px solid var(--purple);outline-offset:-3px}
 .lab{color:var(--ink);font-weight:600;display:block;margin-bottom:8px}
 input[type=file]{font:inherit;max-width:100%;margin-bottom:20px;color:var(--text)}
 input::file-selector-button{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid #c9ccd4;border-radius:8px;padding:8px 14px;margin-right:12px;cursor:pointer}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
 footer{color:var(--muted);font-size:14px;padding-block:8px 40px}
 
 @media(max-width:1000px){

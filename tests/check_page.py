@@ -33,8 +33,32 @@ def check(name, ok, info=''):
     print(('ok    ' if ok else 'FAIL  ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
 
-# ---- figures worked out again, straight from filings.json ----
 raw = (ROOT / 'filings.json').read_bytes()
+# ---- made-up files to open: empty, broken, partly bad, very long ----
+def filing(id, form, filed, fy=None, **more): return {'id': id, 'form': form, 'filed': filed, 'financial_year': fy, **more}
+def accounts(id, filed, fy, unit, revenue, profit): return filing(id, 'Accounts', filed, fy, unit=unit, revenue=revenue, profit=profit)
+partly = [
+    filing('P1', 'Incorporation', '2019-06-10', directors=['Kavya Nair', 'Imran Sheikh'], capital_inr=200000),
+    accounts('P2', '2020-11-05', '2019-20', 'lakhs', 32.5, -2.4), 'this is not a record',
+    accounts('P3', '2021-10-20', '2020-21', 'bags', 41, 1.5), accounts('P4', '2022-10-18', '2021-22', 'lakhs', 'sixty', 3.9),
+    filing('P5', 'Loan registered', '2022-13-45', lender='Example Bank', amount_inr=1500000),
+    {'form': 'Annual return', 'filed': '2022-11-20', 'financial_year': '2021-22', 'shareholders': 3},
+    accounts('P7', '2023-10-21', '2022-23', 'lakhs', 88.2, 7.1), {'id': 'P8', 'filed': '2023-12-01'},
+    filing('P9', 'Director joined', '2024-02-14', name='<img src=x onerror=alert(1)>')]
+long = [filing('L0', 'Incorporation', '1965-05-03', directors=['Asha Verma', 'Rohan Das'], capital_inr=500000)]
+for i, y in enumerate(range(1966, 2026)):
+    fy = f'{y - 1}-{y % 100:02}'
+    if i % 15 != 7: long.append(accounts(f'A{y}', f'{y}-10-07', fy, 'lakhs', round(12.48 * 1.1 ** i, 2), round((-1 if i % 9 == 5 else 1) * 1.1 ** i, 2)))
+    long.append(filing(f'R{y}', 'Annual return', f'{y}-11-07', fy, shareholders=8 + i))
+    for m in range(1, 8): long += [filing(f'J{y}{m}', 'Director joined', f'{y}-{m:02}-10', name=f'Director {y} {m}'), filing(f'E{y}{m}', 'Director left', f'{y}-{m:02}-11', name=f'Director {y} {m}')]
+    if i % 5 == 0: long += [filing(f'G{y}', 'Loan registered', f'{y}-08-01', lender=f'Bank {y}', amount_inr=1000000 + i), filing(f'H{y}', 'Loan repaid', f'{y}-12-01', lender=f'Bank {y}', amount_inr=1000000 + i)]
+def sample(name, body): return {'name': name + '.json', 'mimeType': 'application/json', 'buffer': body if isinstance(body, bytes) else json.dumps(body).encode()}
+SAMPLES = {'empty': sample('empty', b''), 'broken': sample('broken', raw[:900]),
+    'partly-bad': sample('partly-bad', {'company': 'Half Good Traders Private Limited', 'filings': partly}),
+    'very-long': sample('very-long', {'company': 'The Extraordinarily Long And Carefully Worded Name Of A Packaging, Printing, Logistics, Warehousing And General Trading Company Of Northern And Western India (Formerly Known By Another Equally Long Name) Private Limited', 'filings': long})}
+assert len(long) > 900
+
+# ---- figures worked out again, straight from filings.json ----
 F = json.loads(raw, parse_float=D, parse_int=D)['filings']
 X = {'rupees': D(1), 'lakhs': D(100000), 'crores': D(10000000)}
 def group(n):
@@ -146,10 +170,10 @@ with sync_playwright() as p:
         small = q.evaluate("[...document.querySelectorAll('button,.bar .btn,summary')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().height<40).length")
         check(f'{name}: buttons are at least 40px tall', small == 0, small)
         q.screenshot(path=SHOTS / f'{name}.png', full_page=True); q.screenshot(path=SHOTS / f'{name}-top.png')
-        q.click('[data-example=broken]'); q.wait_for_selector('#result .bad')
+        q.set_input_files('#file', SAMPLES['broken']); q.wait_for_selector('#result .bad')
         check(f'{name}: error message is on screen', q.evaluate("(b=>b.top>=0&&b.bottom<=innerHeight)(document.querySelector('#result .bad').getBoundingClientRect())"))
         for ex in ('partly-bad', 'very-long'):
-            q.click(f'[data-example={ex}]'); q.wait_for_selector('#away:not([hidden])'); q.wait_for_function(f"document.querySelector('#away').textContent.includes('{ex}')")
+            q.set_input_files('#file', SAMPLES[ex]); q.wait_for_selector('#away:not([hidden])'); q.wait_for_function(f"document.querySelector('#away').textContent.includes('{ex}')")
             check(f'{name}: {ex} opens at the top', q.evaluate('scrollY') == 0, q.evaluate('scrollY'))
             o = q.evaluate(OVER); check(f'{name}: {ex} does not scroll sideways', o[0] <= 0 and not o[1], o)
             if w in (390, 1366): q.screenshot(path=SHOTS / f'{name}-{ex}.png', full_page=True)
@@ -160,17 +184,17 @@ with sync_playwright() as p:
         # ---- opening files ----
         before = g.inner_text('[data-part=years]')
         for ex, words in (('empty', 'empty'), ('broken', 'not valid JSON')):
-            g.click(f'[data-example={ex}]'); g.wait_for_selector('#result .bad')
+            g.set_input_files('#file', SAMPLES[ex]); g.wait_for_selector('#result .bad')
             check(f'{ex} file: clear message, story kept', words in g.inner_text('#result') and g.inner_text('[data-part=years]') == before, g.inner_text('#result'))
-        g.click('[data-example=partly-bad]'); g.wait_for_selector('#away:not([hidden])')
+        g.set_input_files('#file', SAMPLES['partly-bad']); g.wait_for_selector('#away:not([hidden])')
         t = g.inner_text('#problems')
         check('partly bad: good records used', '₹88.20 L' in g.inner_text('#money') and '₹32.50 L' in g.inner_text('#money'))
         check('partly bad: bad records explained', all(s in t for s in ('"bags" is not one we know', 'not a filing record', 'has no form name', 'no filing number', '"2022-13-45" cannot be read', 'revenue is missing')), t)
         check('file text cannot become HTML', g.locator('main img').count() == 0 and '<img src=x' in g.inner_text('#years') and not g.errors, g.errors)
         g.click('#away button'); check('back to the first company', g.inner_text('[data-part=years]') == before and g.locator('#away').is_hidden())
-        ms = g.evaluate("async()=>{const t=await (await fetch('examples/very-long.json')).text();const a=performance.now();Story.read(t);return performance.now()-a}")
+        ms = g.evaluate("t=>{const a=performance.now();Story.read(t);return performance.now()-a}", SAMPLES['very-long']['buffer'].decode())
         check(f'very long: read in under half a second ({ms:.0f} ms)', ms < 500)
-        g.click('[data-example=very-long]'); g.wait_for_selector('#away:not([hidden])')
+        g.set_input_files('#file', SAMPLES['very-long']); g.wait_for_selector('#away:not([hidden])')
         check('very long: 50 filings first', g.locator('#filings tbody tr').count() == 50)
         g.click('#filings summary'); g.click('#filings .more button'); check('very long: 50 more on request', g.locator('#filings tbody tr').count() == 100)
         g.set_input_files('#file', ROOT / 'tests/second-company.json'); g.wait_for_function("document.querySelector('#company').textContent.startsWith('Neelgiri')")
@@ -199,7 +223,6 @@ with sync_playwright() as p:
             if i and not i[0]: unseen.append(i[1])
         n = k.evaluate("[...document.querySelectorAll('a[href],button,input,summary')].filter(e=>e.checkVisibility()&&!window.__s.has(e)).map(e=>e.outerHTML.slice(0,80))")
         check(f'all {total} controls reached with Tab', not n, n); check('focus is always visible', not unseen, unseen[:3])
-        k.focus('[data-example=partly-bad]'); k.keyboard.press('Enter'); k.wait_for_selector('#away:not([hidden])'); check('example opens from the keyboard', True)
         m = page(390, 844); m.focus('summary'); m.keyboard.press('Enter'); check('phone menu opens from the keyboard', m.locator('nav li a').first.is_visible()); m.keyboard.press('Escape'); check('Escape closes the phone menu', not m.locator('nav li a').first.is_visible())
         (SHOTS / 'main.txt').write_text(m.inner_text('main'), 'utf-8')
     br.close()

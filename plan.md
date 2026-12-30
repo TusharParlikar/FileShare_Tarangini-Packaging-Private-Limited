@@ -50,7 +50,6 @@ Every problem card has three parts: **What the filing says / What we did / Why**
 - `story.js`: data logic only, no page code. Runs in the browser and in Node
 - `app.js`: draws the page and handles opening files
 - `filings.json`: never edited
-- `examples/`: `empty.json`, `broken.json`, `partly-bad.json`, `very-long.json`
 - `tests/`: `story.test.js` (Node's built-in runner), `second-company.json`, `second-company.expected.json`, `check_page.py` (Python and Playwright, both already installed)
 - `README.md`: short; how to run it and how the parts connect
 
@@ -83,7 +82,7 @@ Flow: JSON text → check records → find problems → build years and events �
 - [x] Wording is consistent and no two statements contradict
 
 ### 3. Open another file
-- [x] File picker plus four example buttons
+- [x] File picker (the four example buttons and files were removed on request)
 - [x] Empty or broken file: clear message, current story stays
 - [x] Partly bad file: good records used, each skipped record listed with its reason
 - [x] Very long file: page stays quick, filings table shows 50 rows at a time, long names wrap
@@ -112,4 +111,4 @@ Flow: JSON text → check records → find problems → build years and events �
 ## How to verify
 1. `node --test tests/story.test.js` checks the data logic and the second company.
 2. `python -m http.server 8000`, then open `http://localhost:8000`.
-3. `python tests/check_page.py` compares figures, tests sizes, keyboard, contrast and all four examples, and saves screenshots for review.
+3. `python tests/check_page.py` compares figures, tests sizes, keyboard, contrast and empty, broken, partly bad and very long files it makes itself, and saves screenshots for review.
