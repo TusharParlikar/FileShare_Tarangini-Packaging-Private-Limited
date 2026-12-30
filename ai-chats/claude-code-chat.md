@@ -1,6 +1,6 @@
 # Claude Code chat
 
-Copied word for word from the Claude Code log by `export_chat.py`. Tool steps are listed by name; their raw output, hidden reasoning and Claude Code's automatic memory summary are left out.
+Copied word for word from the Claude Code log. Tool steps are listed by name; their raw output, hidden reasoning and Claude Code's automatic memory summary are left out.
 
 ## User (2026-12-30 00:06 UTC)
 
@@ -330,3 +330,9 @@ The export contains something that shouldn't go out as is. Claude Code's automat
 *Tool used: Bash: Show the export script and how the summary is marked in the log*
 
 *Tool used: Bash: Leave the automatic summary out, re-export, scan, commit and push the chat*
+
+## Claude (2026-12-30 09:21 UTC)
+
+I'll remove both files and keep a copy of the script outside the project, in case you want a final export.
+
+*Tool used: Bash: Remove the two files, refresh the chat export, commit and push*
