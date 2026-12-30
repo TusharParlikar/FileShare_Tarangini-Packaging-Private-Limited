@@ -105,7 +105,7 @@ Flow: JSON text → check records → find problems → build years and events �
 
 ### 5. For you to send (assessment requirements)
 - [ ] Put online on a free host; I can help once you approve
-- [ ] Public GitHub repository
+- [x] Public GitHub repository
 - [ ] Full, unedited AI chats exported as Markdown into `ai-chats/`, including this one. The brief says not to have the AI write them out
 - [ ] Video, about 5 minutes. I will keep a true list of what I got wrong, for the "what the AI got wrong" part
 
