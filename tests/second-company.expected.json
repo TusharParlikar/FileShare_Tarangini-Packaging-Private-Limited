@@ -1,0 +1,17 @@
+{
+ "how": "Worked out by hand from second-company.json before the code was run on it. Rupees. growth is revenue against the year before, null where there is no year before in the file.",
+ "years": {
+  "FY2019": {"revenue": 2500000,  "profit": 125000,  "from": "T2",  "reading": false, "growth": null, "shown": ["₹25.00 L", "₹1.25 L"]},
+  "FY2020": {"revenue": 4000000,  "profit": -600000, "from": "T4",  "reading": false, "growth": 60.0, "shown": ["₹40.00 L", "-₹6.00 L"]},
+  "FY2021": {"revenue": 5200000,  "profit": 350000,  "from": "T5",  "reading": true,  "growth": 30.0, "shown": ["₹52.00 L", "₹3.50 L"]},
+  "FY2022": {"revenue": 6300000,  "profit": 480000,  "from": "T7",  "reading": false, "growth": 21.2, "shown": ["₹63.00 L", "₹4.80 L"]},
+  "FY2023": null,
+  "FY2024": {"revenue": 4800000,  "profit": 120000,  "from": "T9",  "reading": false, "growth": null, "shown": ["₹48.00 L", "₹1.20 L"]},
+  "FY2025": {"revenue": 12000000, "profit": 1500000, "from": "T10", "reading": false, "growth": 150.0, "shown": ["₹1.20 Cr", "₹15.00 L"]}
+ },
+ "events": {"FY2019": ["T1", "T2A"], "FY2020": ["T3"], "FY2023": ["T8"], "FY2024": ["T10"], "FY2025": ["T11"]},
+ "loans": [["Example Finance", "repaid"], ["Another Bank", "open"]],
+ "directors": ["Nisha Pillai", "Dev Menon", "Ira Shah"],
+ "problems": ["unit", "versions", "sameid", "missing", "units", "dates", "order", "returns"],
+ "annual_returns_absent": ["FY2020", "FY2021", "FY2022", "FY2023", "FY2024", "FY2025"]
+}

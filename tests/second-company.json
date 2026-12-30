@@ -1,0 +1,19 @@
+{
+ "note": "Made up, for testing only.",
+ "company": "Neelgiri Test Foods Private Limited",
+ "filings": [
+  {"id": "T1", "form": "Incorporation", "filed": "2018-05-02", "financial_year": null, "directors": ["Nisha Pillai", "Dev Menon"], "capital_inr": 500000},
+  {"id": "T2", "form": "Accounts", "filed": "2019-10-15", "financial_year": "2018-19", "unit": "rupees", "revenue": 2500000, "profit": 125000},
+  {"id": "T2A", "form": "Annual return", "filed": "2019-11-20", "financial_year": "2018-19", "shareholders": 2},
+  {"id": "T3", "form": "Loan registered", "filed": "05/06/2019", "financial_year": null, "lender": "Example Finance", "amount_inr": 2000000},
+  {"id": "T4", "form": "Accounts", "filed": "2020-11-20", "financial_year": "2019-20", "unit": "lakhs", "revenue": 40, "profit": -6},
+  {"id": "T5", "form": "Accounts", "filed": "2021-10-10", "financial_year": "2020-21", "unit": "crores", "revenue": 52, "profit": 3.5},
+  {"id": "T6", "form": "Accounts", "filed": "2022-10-05", "financial_year": "2021-22", "unit": "crores", "revenue": 0.65, "profit": 0.05},
+  {"id": "T7", "form": "Accounts", "filed": "2022-12-01", "financial_year": "2021-22", "unit": "lakhs", "revenue": 63, "profit": 4.8},
+  {"id": "T8", "form": "Loan repaid", "filed": "2022-08-01", "financial_year": null, "lender": "Example Finance", "amount_inr": 2000000},
+  {"id": "T9", "form": "Accounts", "filed": "2024-10-20", "financial_year": "2023-24", "unit": "lakhs", "revenue": 48, "profit": 1.2},
+  {"id": "T10", "form": "Director joined", "filed": "2024-01-15", "financial_year": null, "name": "Ira Shah"},
+  {"id": "T11", "form": "Loan registered", "filed": "2024-06-01", "financial_year": null, "lender": "Another Bank", "amount_inr": 3000000},
+  {"id": "T10", "form": "Accounts", "filed": "2025-10-20", "financial_year": "2024-25", "unit": "crores", "revenue": 1.2, "profit": 0.15}
+ ]
+}
