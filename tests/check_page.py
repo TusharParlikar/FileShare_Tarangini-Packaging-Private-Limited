@@ -15,7 +15,7 @@ fails = []
 if len(sys.argv) != 2:  # run each part in its own process, then add up
     began, todo = time.time(), sys.argv[1:] or PARTS
     def run(n):
-        j = subprocess.run([sys.executable, __file__, n], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8')
+        j = subprocess.run([sys.executable, __file__, n], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace')
         return n, j.stdout, j.returncode
     with ThreadPoolExecutor(4) as pool: outs = list(pool.map(run, todo))  # at most four browsers at once
     for n, out, code in outs: print(f'== {n}: ' + (f"{out.count('ok    ')} passed" if not code else 'FAILED\n' + '\n'.join(l for l in out.splitlines() if not l.startswith('ok '))))
@@ -70,7 +70,7 @@ CONTRAST = """() => { const c=document.createElement('canvas').getContext('2d',{
   let b=e,bg=[255,255,255,255];while(b){const x=rgb(getComputedStyle(b).backgroundColor);if(x[3]>0){bg=x;break}b=b.parentElement}
   const a=lum(rgb(getComputedStyle(e).color)),z=lum(bg),k=(Math.max(a,z)+.05)/(Math.min(a,z)+.05);if(k<4.5)bad.push([n.data.slice(0,40),k.toFixed(2)])}
  return bad }"""
-OVER = "() => [document.documentElement.scrollWidth - document.documentElement.clientWidth, [...document.querySelectorAll('body *')].filter(e=>e.checkVisibility()&&!e.matches('.skip,thead,thead *')&&(e.getBoundingClientRect().right>innerWidth+1||e.getBoundingClientRect().left<-1)).slice(0,5).map(e=>e.tagName+'.'+e.className+':'+e.textContent.slice(0,30))]"
+OVER = "() => (document.querySelector('#filings details').open = true, [document.documentElement.scrollWidth - document.documentElement.clientWidth, [...document.querySelectorAll('body *')].filter(e=>e.checkVisibility()&&!e.matches('.skip,thead,thead *')&&(e.getBoundingClientRect().right>innerWidth+1||e.getBoundingClientRect().left<-1)).slice(0,5).map(e=>e.tagName+'.'+e.className+':'+e.textContent.slice(0,30))])"
 LABELS = """() => { const r=[...document.querySelectorAll('.chart .num,.chart .yr')].filter(e=>e.checkVisibility()).map(e=>{const g=document.createRange();g.selectNodeContents(e);const b=g.getBoundingClientRect();return [e.textContent,b.left,b.top,b.right,b.bottom]});
  const hit=[];for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){const a=r[i],b=r[j];if(a[1]<b[3]&&b[1]<a[3]&&a[2]<b[4]&&b[2]<a[4])hit.push(a[0]+' / '+b[0])}return hit }"""
 
@@ -78,8 +78,8 @@ with sync_playwright() as p:
     br = p.chromium.launch(channel='chrome')
     def page(w, h, **k):
         g = br.new_context(viewport={'width': w, 'height': h}, accept_downloads=True, **k).new_page()
-        g.errors = []; g.on('pageerror', lambda e: g.errors.append(str(e))); g.on('dialog', lambda d: (g.errors.append('dialog'), d.dismiss()))
-        g.goto(URL); g.wait_for_selector('#f-0', state='attached'); return g
+        g.set_default_timeout(8000); g.errors = []; g.on('pageerror', lambda e: g.errors.append(str(e))); g.on('dialog', lambda d: (g.errors.append('dialog'), d.dismiss()))
+        g.goto(URL); g.wait_for_selector('#f-0', state='attached'); g.evaluate("document.querySelector('#filings details').open = true"); return g
 
     if PART == 'figures':
         g = page(1366, 768)
@@ -107,7 +107,11 @@ with sync_playwright() as p:
             check(f"row {i} {f['id']} shows the original text", f['id'] in t and f['filed'] in t and all(str(v) in t for k, v in f.items() if k in ('revenue', 'profit', 'unit', 'name', 'lender', 'shares')), t)
         with g.expect_download() as d: g.click('#download')
         check('download is the original, byte for byte', Path(d.value.path()).read_bytes() == raw and d.value.suggested_filename == 'filings.json')
+        g.reload(); g.wait_for_selector('#f-0', state='attached')
+        check('filings list starts folded', not g.is_visible('#f-0'))
+        g.click('#filings summary'); check('filings list opens on click', g.is_visible('#f-0')); g.click('#filings summary')
         g.locator('.year a.val', has_text='₹8.91 Cr').first.click()
+        check('a purple value opens the folded list', g.is_visible('#f-17'))
         check('a purple value moves to its filing', g.evaluate("document.activeElement.innerText").startswith('S1239') or 'S1239' in g.evaluate("document.activeElement.innerText"))
         links = g.evaluate("[...document.querySelectorAll('main a[href^=\"#\"]')].filter(a=>!document.getElementById(a.hash.slice(1))).length")
         check('every link on the page has a target', links == 0, links)
@@ -120,6 +124,21 @@ with sync_playwright() as p:
     for name, w, h, touch in (('phone-360', 360, 740, True), ('phone-390', 390, 844, True), ('tablet-768', 768, 1024, True), ('laptop-1366', 1366, 768, False)):
         if name != PART: continue
         q = page(w, h, has_touch=touch, is_mobile=touch)
+        if w < 1000:
+            link, y = q.locator('nav li a').first, q.evaluate("document.querySelector('#overview').getBoundingClientRect().top")
+            check(f'{name}: menu starts closed', not link.is_visible())
+            q.tap('nav summary'); check(f'{name}: menu opens on tap', link.is_visible())
+            check(f'{name}: menu does not push the page down', y == q.evaluate("document.querySelector('#overview').getBoundingClientRect().top"))
+            o = q.evaluate(OVER); check(f'{name}: open menu fits the screen', o[0] <= 0 and not o[1], o)
+            q.screenshot(path=SHOTS / f'{name}-menu.png')
+            q.tap('nav summary'); check(f'{name}: menu closes on a second tap', not link.is_visible())
+            q.tap('nav summary'); q.tap('header .name'); check(f'{name}: menu closes on a tap outside', not link.is_visible())
+            u = page(w, h); link = u.locator('nav li a').first
+            u.hover('nav summary'); check(f'{name}: menu opens on hover', link.is_visible())
+            u.click('nav summary'); check(f'{name}: a click does not shut the hovered menu', link.is_visible())
+            u.hover('nav li a >> nth=3'); check(f'{name}: menu stays open while choosing', link.is_visible())
+            u.click('nav li a >> nth=3'); check(f'{name}: choosing goes there and closes the menu', not link.is_visible() and u.evaluate('location.hash') == '#problems')
+            u.hover('nav summary'); u.hover('header .name'); check(f'{name}: menu closes when the mouse leaves', not link.is_visible())
         o = q.evaluate(OVER); check(f'{name}: nothing scrolls sideways', o[0] <= 0 and not o[1], o)
         check(f'{name}: chart labels do not overlap', not q.evaluate(LABELS), q.evaluate(LABELS))
         if w < 500: check(f'{name}: body text is 14px', q.evaluate("getComputedStyle(document.body).fontSize") == '14px')
@@ -153,7 +172,7 @@ with sync_playwright() as p:
         check(f'very long: read in under half a second ({ms:.0f} ms)', ms < 500)
         g.click('[data-example=very-long]'); g.wait_for_selector('#away:not([hidden])')
         check('very long: 50 filings first', g.locator('#filings tbody tr').count() == 50)
-        g.click('#filings .more button'); check('very long: 50 more on request', g.locator('#filings tbody tr').count() == 100)
+        g.click('#filings summary'); g.click('#filings .more button'); check('very long: 50 more on request', g.locator('#filings tbody tr').count() == 100)
         g.set_input_files('#file', ROOT / 'tests/second-company.json'); g.wait_for_function("document.querySelector('#company').textContent.startsWith('Neelgiri')")
         want = json.loads((ROOT / 'tests/second-company.expected.json').read_text('utf-8'))['years']
         for y, v in want.items():
@@ -165,6 +184,10 @@ with sync_playwright() as p:
 
     if PART == 'keyboard':
         # ---- keyboard ----
+        k = page(1366, 768); k.evaluate("document.querySelector('#filings details').open = false")
+        for i, a in enumerate(k.locator('nav li a').all_inner_texts()):
+            k.click(f'nav li a >> nth={i}'); k.wait_for_timeout(900)
+            check(f'menu highlights {a} when chosen', k.inner_text('nav [aria-current]') == a, k.inner_text('nav [aria-current]'))
         k = page(1366, 768); seen, unseen = [], []
         k.keyboard.press('Tab'); check('first Tab stop is the skip link', k.evaluate("document.activeElement.className") == 'skip' and k.evaluate("document.activeElement.getBoundingClientRect().left") >= 0)
         k.keyboard.press('Enter'); check('skip link moves to the story', k.evaluate("document.activeElement.id") == 'overview')
@@ -177,7 +200,7 @@ with sync_playwright() as p:
         n = k.evaluate("[...document.querySelectorAll('a[href],button,input,summary')].filter(e=>e.checkVisibility()&&!window.__s.has(e)).map(e=>e.outerHTML.slice(0,80))")
         check(f'all {total} controls reached with Tab', not n, n); check('focus is always visible', not unseen, unseen[:3])
         k.focus('[data-example=partly-bad]'); k.keyboard.press('Enter'); k.wait_for_selector('#away:not([hidden])'); check('example opens from the keyboard', True)
-        m = page(390, 844); m.focus('summary'); m.keyboard.press('Enter'); check('phone menu opens from the keyboard', m.locator('nav li a').first.is_visible())
+        m = page(390, 844); m.focus('summary'); m.keyboard.press('Enter'); check('phone menu opens from the keyboard', m.locator('nav li a').first.is_visible()); m.keyboard.press('Escape'); check('Escape closes the phone menu', not m.locator('nav li a').first.is_visible())
         (SHOTS / 'main.txt').write_text(m.inner_text('main'), 'utf-8')
     br.close()
 print(f'\n{len(fails)} failed' if fails else '\nEverything passed'); sys.exit(bool(fails))

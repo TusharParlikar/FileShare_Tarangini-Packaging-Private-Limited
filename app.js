@@ -224,7 +224,7 @@
     const body = h('tbody');
     table = limited(body, m.records, 50, filingRow, 'filings', 50);
     part('filings').replaceChildren(h('p', { class: 'sub' }, 'Every record in the file, in its original order and wording, with our reading beside it.'),
-      h('div', { class: 'card' }, h('table', {}, h('thead', {}, h('tr', {}, ['Filing', 'Form', 'Filed', 'Year', 'As filed', 'In rupees'].map(t => h('th', { scope: 'col' }, t)))), body), table.foot));
+      h('details', { class: 'card fold' }, h('summary', {}, (m.records.length === 1 ? 'The 1 filing' : 'All ' + plural(m.records.length, 'filing')) + ' in this file'), h('table', {}, h('thead', {}, h('tr', {}, ['Filing', 'Form', 'Filed', 'Year', 'As filed', 'In rupees'].map(t => h('th', { scope: 'col' }, t)))), body), table.foot));
   }
 
   // ---------- page state ----------
@@ -276,6 +276,7 @@
     const row = document.getElementById('f-' + p[1]);
     if (!row) return;
     document.querySelectorAll('tr.here').forEach(t => t.classList.remove('here'));
+    row.closest('details').open = true; // the list starts folded
     row.classList.add('here'); row.focus({ preventScroll: true }); row.scrollIntoView({ block: 'center' });
   }
   document.addEventListener('click', e => {
@@ -287,15 +288,31 @@
   // menu: always open on wide screens, folded on small ones
   const wide = matchMedia('(min-width:1001px)'), menu = $('#menu'), fold = () => { menu.open = wide.matches; };
   wide.addEventListener('change', fold); fold();
-  menu.addEventListener('click', e => { if (e.target.closest('a') && !wide.matches) menu.open = false; });
+  // small screens: opens on hover with a mouse, on tap with a finger, on Enter from the keyboard
+  const nav = $('nav'), mouse = e => e.pointerType === 'mouse' && !wide.matches;
+  let hovered = false;
+  nav.addEventListener('pointerenter', e => { if (mouse(e)) menu.open = hovered = true; });
+  nav.addEventListener('pointerleave', e => { if (mouse(e)) menu.open = hovered = false; });
+  menu.addEventListener('click', e => {
+    if (wide.matches) return;
+    if (e.target.closest('a')) menu.open = false;
+    else if (hovered && e.detail && e.target.closest('summary')) e.preventDefault(); // a click must not shut what hover opened
+  });
+  document.addEventListener('pointerdown', e => { if (!wide.matches && !nav.contains(e.target)) menu.open = false; });
+  nav.addEventListener('focusout', e => { if (!wide.matches && !hovered && e.relatedTarget && !nav.contains(e.relatedTarget)) menu.open = false; });
+  nav.addEventListener('keydown', e => { if (e.key === 'Escape' && !wide.matches && menu.open) { menu.open = false; $('#menu summary').focus(); } });
   const links = [...document.querySelectorAll('nav li a')], secs = links.map(a => $(a.getAttribute('href')));
   function spy() {
     const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     let k = secs.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * 0.35);
-    if (end) k = secs.length - 1;
+    if (end) { // the last sections share the screen here: keep the one that was chosen
+      const chosen = links.findIndex(a => a.hash === location.hash);
+      k = chosen >= k ? chosen : secs.length - 1;
+    }
     links.forEach((a, i) => i === Math.max(k, 0) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }
   addEventListener('scroll', spy, { passive: true });
+  addEventListener('hashchange', spy);
 
   get('filings.json')().then(async blob => {
     const m = S.read(await blob.text());

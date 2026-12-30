@@ -99,6 +99,10 @@ Flow: JSON text → check records → find problems → build years and events �
 - [x] Full read-through for contradictions
 - [x] Running on localhost and link given to you
 
+### Corrections after the first version
+- [x] All filings is a drop-down, closed at first; purple values open it at the right row
+- [x] On tablet and phone the menu is a drop-down: hover with a mouse, tap with a finger
+
 ### 5. For you to send (assessment requirements)
 - [ ] Put online on a free host; I can help once you approve
 - [ ] Public GitHub repository

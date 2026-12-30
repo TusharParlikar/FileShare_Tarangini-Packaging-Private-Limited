@@ -1,7 +1,7 @@
 :root{--ink:#17212e;--text:#3b4552;--muted:#5a6472;--line:#e3e5ea;--purple:#7a3e8b;--fill:#a55eb5;--wash:#f6eff8;--loss:#c2571a;
 --amber:#8a4b00;--amber-bg:#fff4e5;--green:#17653f;--green-bg:#e9f8f0;--red:#a03412;--red-bg:#fdeee8;--bar:64px}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
+html{-webkit-tap-highlight-color:rgb(165 94 181/.18);scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:#fff;color:var(--text);font:15px/1.55 Geist,Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-wrap:anywhere}
 .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
@@ -103,6 +103,12 @@ dt{color:var(--muted)}
 .counts{margin-bottom:16px}.counts li{padding:3px 0}.counts .chip{margin-right:6px}
 .how{margin-top:24px}.how h3{padding:16px 22px 0}
 
+.fold>summary{padding:16px 22px;cursor:pointer;color:var(--ink);font-weight:600;list-style:none;border-radius:16px}
+.fold>summary:hover{background:var(--wash)}
+.fold[open]>summary{border-bottom:1px solid var(--line);border-radius:16px 16px 0 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";float:right;width:9px;height:9px;margin:5px 4px 0;border:solid var(--purple);border-width:0 2px 2px 0;transform:rotate(45deg)}
+[open]>summary::after{transform:rotate(225deg);margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--muted);font-weight:500;padding:12px 10px}
 td{padding:11px 10px;border-top:1px solid var(--line);vertical-align:top}
@@ -128,10 +134,9 @@ footer{color:var(--muted);font-size:14px;padding-block:8px 40px}
  .cols{display:block;padding-top:0}
  nav{top:var(--bar);z-index:4;background:#fff;margin:0 -24px 20px;border-bottom:1px solid var(--line)}
  nav summary{display:block;padding:12px 24px;cursor:pointer;color:var(--ink);font-weight:500}
- nav summary::after{content:"";float:right;width:9px;height:9px;margin:5px 4px 0;border:solid var(--purple);border-width:0 2px 2px 0;transform:rotate(45deg)}
- nav [open] summary::after{transform:rotate(225deg);margin-top:10px}
  .nav-head{display:none}
- nav ul{padding:0 12px 12px}
+ nav summary:hover{background:var(--wash)}
+ nav ul{position:absolute;left:0;right:0;top:100%;padding:8px 12px 12px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgb(23 33 46/.14);max-height:calc(100vh - var(--bar) - 60px);overflow:auto}
  html{scroll-padding-top:calc(var(--bar) + 64px)}
 }
 @media(max-width:760px){
@@ -149,7 +154,7 @@ footer{color:var(--muted);font-size:14px;padding-block:8px 40px}
  .prob dl.rows>div{display:block}
  .year{display:block;padding:16px}.year h3{margin-bottom:6px;font-size:17px}.year .say{font-size:15px}
  .events li{display:block;padding:6px 0}.events .when{display:block;font-size:13px}
- .more{padding:14px 16px}
+ .more{padding:14px 16px}.fold>summary{padding:15px 16px}
  table,tbody,tr,td{display:block}thead{position:absolute;left:-9999px}
  tr{padding:12px 16px;border-top:1px solid var(--line)}tbody tr:first-child{border-top:0}
  tr td,tr td:first-child,tr td:last-child{border:0;padding:3px 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}
