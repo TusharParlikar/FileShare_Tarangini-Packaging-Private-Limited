@@ -59,45 +59,45 @@ Flow: JSON text → check records → find problems → build years and events �
 ## Checklist
 
 ### 1. Data logic (before any design)
-- [ ] Git repository uses your identity; no AI attribution
-- [ ] `filings.json` checksum recorded and unchanged at the end
-- [ ] All amounts converted to rupees, then shown as L or Cr
-- [ ] Accounts placed in the year they describe
-- [ ] FY2021 is a gap, with nothing estimated
-- [ ] Every rule in the table above works, with no filing number or company name in the code
-- [ ] FY2024 read as crores and marked as our reading
-- [ ] Loan shown as repaid, date conflict stated, no date guessed
-- [ ] Second company matches its hand-worked answers
+- [x] Git repository uses your identity; no AI attribution
+- [x] `filings.json` checksum recorded and unchanged at the end
+- [x] All amounts converted to rupees, then shown as L or Cr
+- [x] Accounts placed in the year they describe
+- [x] FY2021 is a gap, with nothing estimated
+- [x] Every rule in the table above works, with no filing number or company name in the code
+- [x] FY2024 read as crores and marked as our reading
+- [x] Loan shown as repaid, date conflict stated, no date guessed
+- [x] Second company matches its hand-worked answers
 
 ### 2. Page
-- [ ] Company bar with initials, name and "made-up company" note; no logo, CIN or status
-- [ ] "On this page" menu: Overview, Revenue and profit, Year by year, Problems found, All filings, Open another file. Folds up on phones
-- [ ] Overview tells the story in under a minute, with key amounts highlighted
-- [ ] White cards of label and value rows; purple values link to the source filing
-- [ ] Years written as FY2025 everywhere
-- [ ] Revenue and profit charts: columns on wide screens, rows on phones; losses below zero, gap visible, FY2024 marked
-- [ ] Year-by-year story with important events and turning points highlighted
-- [ ] Problem cards with the three parts
-- [ ] Notes on units, rounding and date styles, so no change is silent
-- [ ] Download gives the original JSON, byte for byte
-- [ ] Wording is consistent and no two statements contradict
+- [x] Company bar with initials, name and "made-up company" note; no logo, CIN or status
+- [x] "On this page" menu: Overview, Revenue and profit, Year by year, Problems found, All filings, Open another file. Folds up on phones
+- [x] Overview tells the story in under a minute, with key amounts highlighted
+- [x] White cards of label and value rows; purple values link to the source filing
+- [x] Years written as FY2025 everywhere
+- [x] Revenue and profit charts: columns on wide screens, rows on phones; losses below zero, gap visible, FY2024 marked
+- [x] Year-by-year story with important events and turning points highlighted
+- [x] Problem cards with the three parts
+- [x] Notes on units, rounding and date styles, so no change is silent
+- [x] Download gives the original JSON, byte for byte
+- [x] Wording is consistent and no two statements contradict
 
 ### 3. Open another file
-- [ ] File picker plus four example buttons
-- [ ] Empty or broken file: clear message, current story stays
-- [ ] Partly bad file: good records used, each skipped record listed with its reason
-- [ ] Very long file: page stays quick, filings table shows 50 rows at a time, long names wrap
-- [ ] File text is shown as plain text, so it cannot run code
-- [ ] Button to return to the original company
+- [x] File picker plus four example buttons
+- [x] Empty or broken file: clear message, current story stays
+- [x] Partly bad file: good records used, each skipped record listed with its reason
+- [x] Very long file: page stays quick, filings table shows 50 rows at a time, long names wrap
+- [x] File text is shown as plain text, so it cannot run code
+- [x] Button to return to the original company
 
 ### 4. Final checks
-- [ ] Separate Python code recomputes every figure from `filings.json` and compares it with the page
-- [ ] Phone (360, 390), tablet (768) and laptop (1366) tested; no sideways scrolling; 14px body text on phones
-- [ ] Screenshots at each size looked at, not only tested
-- [ ] Keyboard: every control reachable, focus visible, skip link works
-- [ ] Text contrast at least 4.5 to 1
-- [ ] Full read-through for contradictions
-- [ ] Running on localhost and link given to you
+- [x] Separate Python code recomputes every figure from `filings.json` and compares it with the page
+- [x] Phone (360, 390), tablet (768) and laptop (1366) tested; no sideways scrolling; 14px body text on phones
+- [x] Screenshots at each size looked at, not only tested
+- [x] Keyboard: every control reachable, focus visible, skip link works
+- [x] Text contrast at least 4.5 to 1
+- [x] Full read-through for contradictions
+- [x] Running on localhost and link given to you
 
 ### 5. For you to send (assessment requirements)
 - [ ] Put online on a free host; I can help once you approve

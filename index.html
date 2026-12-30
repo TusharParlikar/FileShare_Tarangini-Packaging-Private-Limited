@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A company’s story from its filings</title>
+<meta name="description" content="One company’s filings, turned into a year-by-year story, with the problems in the data explained.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#overview">Skip to the story</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <span class="avatar" id="initials" aria-hidden="true"></span>
+    <div class="who"><p class="name" id="company">Loading…</p><p class="note" id="note"></p></div>
+    <a class="btn" id="download" hidden>Download filings (JSON)</a>
+  </div>
+</header>
+<div class="wrap cols">
+  <nav aria-label="On this page">
+    <details id="menu" open>
+      <summary>On this page</summary>
+      <p class="nav-head" aria-hidden="true">On this page</p>
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#money">Revenue and profit</a></li>
+        <li><a href="#years">Year by year</a></li>
+        <li><a href="#problems">Problems found</a></li>
+        <li><a href="#filings">All filings</a></li>
+        <li><a href="#open">Open another file</a></li>
+      </ul>
+    </details>
+  </nav>
+  <main>
+    <noscript><p class="msg bad">This page needs JavaScript to read the filings.</p></noscript>
+    <div id="away" class="msg" hidden></div>
+    <section id="overview" tabindex="-1" aria-labelledby="h-overview"><h1 id="h-overview">Overview</h1><div data-part="overview"></div></section>
+    <section id="money" tabindex="-1" aria-labelledby="h-money"><h2 id="h-money">Revenue and profit</h2><div data-part="money"></div></section>
+    <section id="years" tabindex="-1" aria-labelledby="h-years"><h2 id="h-years">Year by year</h2><div data-part="years"></div></section>
+    <section id="problems" tabindex="-1" aria-labelledby="h-problems"><h2 id="h-problems">Problems found</h2><div data-part="problems"></div></section>
+    <section id="filings" tabindex="-1" aria-labelledby="h-filings"><h2 id="h-filings">All filings</h2><div data-part="filings"></div></section>
+    <section id="open" tabindex="-1" aria-labelledby="h-open"><h2 id="h-open">Open another file</h2>
+      <p class="sub">See the same story for another company. The file must be JSON in the same layout as the download above. It stays on your device.</p>
+      <div class="card pad">
+        <label class="lab" for="file">Choose a JSON file</label>
+        <input type="file" id="file" accept=".json,application/json">
+        <p class="lab" id="try">Or try an example</p>
+        <div class="btns" role="group" aria-labelledby="try">
+          <button class="btn" data-example="empty">Empty file</button>
+          <button class="btn" data-example="broken">Broken file</button>
+          <button class="btn" data-example="partly-bad">Partly bad file</button>
+          <button class="btn" data-example="very-long">Very long file</button>
+        </div>
+        <div id="result" role="status"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer class="wrap">Built from the filings in the file shown above. Not legal or financial advice.</footer>
+<script src="story.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

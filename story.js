@@ -324,7 +324,7 @@
     for (const r of bad) add('record', r.used ? 'open' : 'left', (r.used ? 'Part of record ' : 'Record ') + (r.i + 1) + (r.used ? ' cannot be read' : ' was left out'),
       [val(r.id === 'No number' ? 'Record ' + (r.i + 1) : r.id, r), ': ' + r.issues.join('; ') + '.'],
       [r.used ? 'Used the parts that can be read.' : 'Left the whole record out of the story. It stays in the filings list.'],
-      ['Using it would mean guessing what was meant.']);
+      [r.used ? 'We do not guess what the rest was meant to say.' : 'Using it would mean guessing what was meant.']);
     if (!isText(data.company)) add('company', 'open', 'The company name is missing', ['The file does not give a usable company name.'], ['Used "Unnamed company".'], ['We do not make up a name.']);
 
     // most important first; sort is stable
