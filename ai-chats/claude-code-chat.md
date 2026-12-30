@@ -352,3 +352,80 @@ The count of your messages stayed at 8, so the one you just sent mid-task may be
 It was missing: the log stores mid-task messages differently. That was the only one of yours affected, so I'm adding support for it and pushing again.
 
 *Tool used: Bash: Include the mid-task message, re-export, scan, commit and push*
+
+## Claude (2026-12-30 09:22 UTC)
+
+The AI chat is on GitHub, and `ai-chats/` now holds only [claude-code-chat.md](ai-chats/claude-code-chat.md). I removed `README.md` and `export_chat.py` as you asked; both are still in the repository's history.
+
+**Two problems I fixed in the export:**
+- **Automatic summary:** Claude Code's own memory summary was labelled as a message from you, and it included your email address. I left it out before anything was pushed, and a line in the file marks where it was.
+- **Missing message:** the message you sent while I was working wasn't in the first two versions I pushed. It's there now.
+
+The messages are copied word for word. The file states what it leaves out: raw tool output, hidden reasoning and that summary. A final scan found no email addresses or access keys, but folder paths with your Windows username, `tparl`, are still visible.
+
+**Still to do before Friday 1 January, 11:59 pm:**
+1. Import the repository at [vercel.com/new](https://vercel.com/new) and send me the link. I'll test the live page and add the link to the README.
+2. Record the video. The summary mistake above is a good real example of the AI getting something wrong.
+3. Add any other AI chats you used for this task to `ai-chats/`.
+
+The file stops just before this message. I kept a copy of the export script outside the project, so once the site is live I can update the chat one last time; just ask.
+
+## User (2026-12-30 09:24 UTC)
+
+<ide_opened_file>The user opened the file c:\Users\tparl\OneDrive\Desktop\FileSharee\examples\broken.json in the IDE. This may or may not be related to the current task.</ide_opened_file>
+
+## User (2026-12-30 09:24 UTC)
+
+remove examples folder
+
+## Claude (2026-12-30 09:24 UTC)
+
+Four example buttons on the page load from that folder, so I'm checking everything that uses it first, so nothing breaks.
+
+*Tool used: Bash: Find every use of the examples folder*
+
+## Claude (2026-12-30 09:24 UTC)
+
+The page needs its four buttons removed too, and the tests still need those files as inputs. I'm looking at the exact lines to change.
+
+*Tool used: Bash: Show the page, test and README sections that use the examples*
+
+## Claude (2026-12-30 09:24 UTC)
+
+I'll remove the folder and its buttons, and move the four files into `tests/files/`. That keeps the checks on empty, broken and long files, now run through the real file picker.
+
+*Tool used: Bash: Remove the examples folder and buttons, repoint tests and docs, run all checks*
+
+## User (2026-12-30 09:24 UTC)
+
+remove that too
+
+## Claude (2026-12-30 09:24 UTC)
+
+Understood: the four files go completely, not into `tests/files/`. A check run is still using them, so while it finishes I'm looking at what the tests need from them.
+
+*Tool used: Bash: Read the four test files and the top of the checker*
+
+*Tool used: Read: C:\Users\tparl\AppData\Local\Temp\claude\9b1c61c1985b400b\c986b825-b46c-4b10-bf39-48fe9dcfaa63\tasks\b51euwy0j.output*
+
+*Tool used: Bash: After the earlier run ends, delete the four files, build test inputs in the checker, rerun all checks*
+
+## Claude (2026-12-30 09:26 UTC)
+
+The `examples` folder and its four files are gone, and I didn't keep copies in `tests/`. **This is only on your computer so far; I haven't committed or pushed it.**
+
+- **Page:** I removed the "Or try an example" heading and its four buttons, which would have stopped working. "Choose a JSON file" is still there.
+- **File handling:** empty, broken, partly bad and very long files are still handled as before. The page checks now create those files themselves while running and open them through the file picker.
+- **Docs:** the [README](README.md) and [plan.md](plan.md) no longer mention the folder or buttons as current features.
+
+All 7 data tests and 149 page checks pass. That is one fewer page check than before, because it tested an example button. `filings.json` is unchanged.
+
+**For your video:** the assessment asks what the page shows when the input is empty, wrong or very long. Without the buttons, you'll need your own files to show that. An empty `.json` file and one containing random text cover the first two. For a very long one, I can make a file outside the project.
+
+Do you want me to commit this removal and push it to your public GitHub repository?
+
+## User (2026-12-30 09:27 UTC)
+
+update the aichats then push
+
+*Tool used: Bash: Commit the removal, refresh and scan the chat, push both*
